@@ -13,13 +13,15 @@ La máquina estará formada por seis estados:
 
 | ESTADO | NOMBRE DEL ESTADO | ACCIÓN DEL ESTADO |
 | :--- | :--- | :--- |
-| S0 | APAGADO | "El juego está apagado. El cerrojo permanece cerrado y espera a que se encienda." |
-| S1 | INICIO | "Espera a que el usuario introduzca los dígitos con los potenciómetros. El valor del código secreto es asignado con estos valores. Una vez seleccionado 'OK', guarda estos valores y pasa a S2" |
-| S2 | PREPARADO | "Espera a que el usuario introduzca los valores que cree que son los del código secreto. Una vez seleccionado 'OK', la máquina guarda los valores y pasa a S3" |
-| S3 | COMPROBACIÓN | "Analiza cómo de lejos están los valores introducidos del código secreto. Según esto, si no son los correctos indica frío o caliente y vuelve a S2, si sí fueran los correctos pasaría a S4. El cambio al siguiente estado ocurre cuando se selecciona 'OK'. Si no quedan mas intentos vamos a S6" |
-| S4 | ABRE | "Se abre el cerrojo." |
-| S5 | CIERRE | "Cierra el cerrojo." |
-| S6 | SIN INTENTOS | "Volvemos a inicio porque nos hemos quedado sin intentos" |
+| S0 | S0_APAGADO |	Apagado (LED_ON apagado, FlagLock1 = 0). Espera POWER (PB1) para pasar a S1_INICIO.
+| S1 | S1_INICIO | Parpadeo de LED_ON (PD13, 250 ms). Con OK (PA0) lee D[4] por ADC1, fija intentos = MAX_INTENTOS (5) y pasa a S2_PREPARADO.
+| S2 | S2_PREPARADO |	LED_ON fijo. Con OK lee guessD[4], decrementa intentos y calcula Distancia().
+| S3a |	S3_CALIENTE	LED_CALIENTE (PD14) encendido (Distancia() <= UMBRAL_CALIENTE y > 0). Con OK vuelve a S2_PREPARADO si intentos > 0, si no a S6_SIN_INTENTOS.
+| S3b |	S3_FRIO |	LED_FRIO (PD15) encendido (Distancia() > UMBRAL_CALIENTE). Con OK vuelve a S2_PREPARADO si intentos > 0, si no a S6_SIN_INTENTOS.
+| S3c	| S3_CORRECTO |	LED_CALIENTE y LED_FRIO encendidos (Distancia() == 0). Con OK pasa a S4_ABRE.
+| S4 |	S4_ABRE |	Cerrojo abierto (FlagLock1 = 1, LED_ABIERTO PD12 encendido). Con POWER pasa a S5_CIERRE e inicia tCierre.
+| S5 |	S5_CIERRE | Cierre temporizado (FlagLock1 = 1, LED_ABIERTO parpadeando). Tras TIEMPO_CIERRE_MS (2000 ms) vuelve a S0_APAGADO; ignora POWER.
+| S6 |	S6_SIN_INTENTOS |	LED_CALIENTE y LED_FRIO parpadeando (intentos == 0). Con OK reinicia en S1_INICIO.
 
 El funcionamiento de la máquina de estados estará determinado por las siguientes variables:
 
