@@ -42,6 +42,7 @@ El sistema debe poder apagarse en cualquier estado. En caso de que el cerrojo es
 | S0 | No aplica/ ya está apagado | El juego se enciende. |
 | S1 | Sí | El juego se apaga. |
 | S2 | Sí | El juego se apaga. |
-| S3 | Sí | El juego se apaga. |
-| S4 | Sí | El juego pasa a S5 y después se apaga. |
-| S5 | Es un estado pre-apagado | XXXXXXXXXXX |
+| S3a,b,c | Sí | El juego se apaga. |
+| S4 | Sí, tras cerrar | El juego pasa a S5 y después se apaga. |
+| S5 | No | Se ignora POWER hasta que termine el cierre temporizado |
+| S6 | Si | El juego se apaga. |
