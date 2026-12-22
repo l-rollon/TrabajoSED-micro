@@ -16,7 +16,7 @@ La máquina estará formada por seis estados:
 | S0 | S0_APAGADO |	Apagado (LED_ON apagado, FlagLock1 = 0). Espera POWER (PB1) para pasar a S1_INICIO.
 | S1 | S1_INICIO | Parpadeo de LED_ON (PD13, 250 ms). Con OK (PA0) lee D[4] por ADC1, fija intentos = MAX_INTENTOS (5) y pasa a S2_PREPARADO.
 | S2 | S2_PREPARADO |	LED_ON fijo. Con OK lee guessD[4], decrementa intentos y calcula Distancia().
-| S3a |	S3_CALIENTE	LED_CALIENTE (PD14) encendido (Distancia() <= UMBRAL_CALIENTE y > 0). Con OK vuelve a S2_PREPARADO si intentos > 0, si no a S6_SIN_INTENTOS.
+| S3a |	S3_CALIENTE	| LED_CALIENTE (PD14) encendido (Distancia() <= UMBRAL_CALIENTE y > 0). Con OK vuelve a S2_PREPARADO si intentos > 0, si no a S6_SIN_INTENTOS.
 | S3b |	S3_FRIO |	LED_FRIO (PD15) encendido (Distancia() > UMBRAL_CALIENTE). Con OK vuelve a S2_PREPARADO si intentos > 0, si no a S6_SIN_INTENTOS.
 | S3c	| S3_CORRECTO |	LED_CALIENTE y LED_FRIO encendidos (Distancia() == 0). Con OK pasa a S4_ABRE.
 | S4 |	S4_ABRE |	Cerrojo abierto (FlagLock1 = 1, LED_ABIERTO PD12 encendido). Con POWER pasa a S5_CIERRE e inicia tCierre.
