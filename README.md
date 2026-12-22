@@ -25,15 +25,15 @@ La máquina estará formada por seis estados:
 
 El funcionamiento de la máquina de estados estará determinado por las siguientes variables:
 
-| VARIABLE(S) | FUNCIÓN |
-| :--- | :--- |
-| POWER | Encender o apagar la máquina. |
-| pressOK | Determinar si el usuario ha seleccionado "OK". |
-| D0, D1, D2, D3 | El valor del código secreto que introduce el usuario al comienzo del juego por medio de potenciómetros. |
-| guessD0, guessD1, guessD2, guessD3 | El valor del intento de adivinación del código secreto por parte del usuario. |
-| FlagLock1 | Abrir o cerrar el cerrojo. |
-| FlagLock2 | Cuando el código es incorrecto te informa si te quedan más intentos (no sabemos si es necesario, necesitamos confirmacion) | 
-| CurrentState | Determinar el estado actual de la máquina de estado. |
+| VARIABLE(S) | TIPO EN EL CODIGO | FUNCIÓN |
+| :--- | :--- | :--|
+| POWER |	Local en Cerrojo_Update (desde irqPower / PB1) |	Prioritaria sobre OK: enciende desde S0, inicia el cierre desde S4 y apaga a S0 en el resto (excepto S5).
+| pressOK |	Local en Cerrojo_Update (desde irqOK / PA0) |	Confirma la lectura de códigos y el avance entre estados.
+| D[4] |	uint8_t[4] (global) |	Código secreto leído en S1_INICIO (ADC_CHANNEL_1, 2, 3, 8, escalado 0..9).
+guessD[4]	uint8_t[4] (global)	Intento leído en S2_PREPARADO en los mismos canales ADC.
+intentos	uint8_t (global)	Intentos restantes (inicializados en MAX_INTENTOS = 5).
+FlagLock1	uint8_t (global)	1 en S4_ABRE y S5_CIERRE, 0 en los demás estados.
+CurrentState	Estado (global)	Estado actual de la FSM (visible en Live Expressions). |
 
 El sistema debe poder apagarse en cualquier estado. En caso de que el cerrojo esté abierto, este deberá de cerrarse antes de apagarse.
 
